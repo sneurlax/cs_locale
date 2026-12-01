@@ -16,6 +16,7 @@ final class LocaleSettings {
     this.decimalSeparator,
     this.groupingSeparator,
     this.groupSizes,
+    this.zeroDigit,
   }) : _region = region;
 
   /// The language the operating system gives the app, with the [region],
@@ -66,6 +67,16 @@ final class LocaleSettings {
   /// Empty where the number format writes numbers ungrouped.
   final List<int>? groupSizes;
 
+  /// The digit the number format writes for zero, like `0`.
+  ///
+  /// Where the format writes another script's digits it is that script's
+  /// zero, like `٠` for the Eastern Arabic digits, and the separators are
+  /// the ones written between those digits: Arabic in Egypt writes
+  /// `١٬٢٣٤٫٥` on Android. The digits one to nine follow the zero in
+  /// Unicode, so an app that writes `0` to `9` can tell from this whether
+  /// the separators suit its digits.
+  final String? zeroDigit;
+
   @override
   bool operator ==(Object other) =>
       other is LocaleSettings &&
@@ -74,7 +85,8 @@ final class LocaleSettings {
       other.systemLanguage == systemLanguage &&
       other.decimalSeparator == decimalSeparator &&
       other.groupingSeparator == groupingSeparator &&
-      listEquals(other.groupSizes, groupSizes);
+      listEquals(other.groupSizes, groupSizes) &&
+      other.zeroDigit == zeroDigit;
 
   @override
   int get hashCode => Object.hash(
@@ -84,6 +96,7 @@ final class LocaleSettings {
     decimalSeparator,
     groupingSeparator,
     groupSizes == null ? null : Object.hashAll(groupSizes!),
+    zeroDigit,
   );
 
   @override
@@ -91,5 +104,5 @@ final class LocaleSettings {
       'LocaleSettings($locale, region: $region, '
       'system language: $systemLanguage, '
       'decimal: $decimalSeparator, grouping: $groupingSeparator, '
-      'groups: $groupSizes)';
+      'groups: $groupSizes, zero digit: $zeroDigit)';
 }

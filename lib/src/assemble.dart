@@ -15,6 +15,7 @@ LocaleSettings settingsOf({
   String? decimalSeparator,
   String? groupingSeparator,
   List<int>? groupSizes,
+  String? zeroDigit,
 }) {
   final languageCode = nonEmpty(language);
   final regionCode = nonEmpty(region);
@@ -37,6 +38,7 @@ LocaleSettings settingsOf({
     decimalSeparator: nonEmpty(decimalSeparator),
     groupingSeparator: sizes != null && sizes.isEmpty ? '' : groupingSeparator,
     groupSizes: sizes,
+    zeroDigit: nonEmpty(zeroDigit),
   );
 }
 

@@ -723,6 +723,19 @@ void main() {
           ),
         ),
       );
+      expect(
+        _germanSettings,
+        isNot(
+          const LocaleSettings(
+            locale: Locale('de', 'DE'),
+            systemLanguage: 'de',
+            decimalSeparator: ',',
+            groupingSeparator: '.',
+            groupSizes: [3],
+            zeroDigit: '٠',
+          ),
+        ),
+      );
     });
 
     test('compare their group sizes by value', () {
