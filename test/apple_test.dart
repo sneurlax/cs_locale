@@ -70,6 +70,12 @@ void main() {
     }
   });
 
+  test('macOS reports the digit it writes for zero', () async {
+    final settings = await const CsLocale().current();
+
+    expect(settings.zeroDigit?.runes, hasLength(1));
+  });
+
   test('macOS answers whatever Flutter is told the platform is', () async {
     final settings = await const CsLocale().current();
 

@@ -83,6 +83,11 @@ final _copyFormatterProperty = _coreFoundation
       Pointer<Void> Function(Pointer<Void>, Pointer<Void>),
       Pointer<Void> Function(Pointer<Void>, Pointer<Void>)
     >('CFNumberFormatterCopyProperty');
+final _createNumberString = _coreFoundation
+    .lookupFunction<
+      Pointer<Void> Function(Pointer<Void>, Pointer<Void>, Long, Pointer<Void>),
+      Pointer<Void> Function(Pointer<Void>, Pointer<Void>, int, Pointer<Void>)
+    >('CFNumberFormatterCreateStringWithValue');
 final _numberTypeId = _coreFoundation
     .lookupFunction<UnsignedLong Function(), int Function()>(
       'CFNumberGetTypeID',
@@ -116,6 +121,7 @@ LocaleSettings read() {
         _string(_getLocaleValue(locale, _constant(key)));
 
     final systemLanguage = _firstSystemLanguage();
+    final numbers = _numberFormat(locale);
     return settingsOf(
       language: value('kCFLocaleLanguageCode'),
       script: value('kCFLocaleScriptCode'),
@@ -125,15 +131,34 @@ LocaleSettings read() {
           : parseLocaleName(systemLanguage)?.languageCode,
       decimalSeparator: value('kCFLocaleDecimalSeparator'),
       groupingSeparator: value('kCFLocaleGroupingSeparator'),
-      groupSizes: _groupSizes(locale),
+      groupSizes: numbers?.groupSizes,
+      zeroDigit: numbers?.zeroDigit,
     );
   } finally {
     _release(locale);
   }
 }
 
-/// The group sizes of the numbers [locale] writes, from a number formatter
-/// made for it. Null where it can't be made.
+/// How [locale] writes numbers, from a number formatter made for it. Null
+/// where it can't be made.
+({List<int>? groupSizes, String? zeroDigit})? _numberFormat(
+  Pointer<Void> locale,
+) {
+  final formatter = _createNumberFormatter(nullptr, locale, _decimalStyle);
+  if (formatter == nullptr) {
+    return null;
+  }
+  try {
+    return (
+      groupSizes: _groupSizes(formatter),
+      zeroDigit: _zeroDigit(formatter),
+    );
+  } finally {
+    _release(formatter);
+  }
+}
+
+/// The group sizes of the numbers [formatter] writes.
 ///
 /// On macOS 27.2 this gave `[3, 2]` for English and Hindi in India, and `[3]`
 /// for the other formats tried. In an iOS 27.2 simulator it gave `[3, 2]`
@@ -142,23 +167,51 @@ LocaleSettings read() {
 ///
 // TODO: Confirm on an iPhone, with a number format chosen in the Settings
 // app.
-List<int>? _groupSizes(Pointer<Void> locale) {
-  final formatter = _createNumberFormatter(nullptr, locale, _decimalStyle);
-  if (formatter == nullptr) {
-    return null;
-  }
+List<int>? _groupSizes(Pointer<Void> formatter) {
+  Pointer<Void> property(String key) =>
+      _copyFormatterProperty(formatter, _constant(key));
+  return icuGroupSizes(
+    grouped: _takeBoolean(property('kCFNumberFormatterUseGroupingSeparator')),
+    primary: _takeInteger(property('kCFNumberFormatterGroupingSize')),
+    secondary: _takeInteger(
+      property('kCFNumberFormatterSecondaryGroupingSize'),
+    ),
+  );
+}
+
+/// The digit [formatter] writes for zero: it writes the number 0. Null
+/// where it writes more than one character for it, marks of direction
+/// aside.
+///
+/// On macOS 27.0, and in iOS 27.0 and 18.6 simulators, this gave `٠` for
+/// English with `@numbers=arab` and `۰` with `@numbers=arabext`, each with
+/// the separators `٫` and `٬`, and `0` for the formats without numbers of
+/// their own.
+///
+// TODO: Confirm on an iPhone, with Arabic set for the app and with a
+// numbering system chosen in the Settings app.
+String? _zeroDigit(Pointer<Void> formatter) {
+  final zero = calloc<Int32>()..value = 0;
   try {
-    Pointer<Void> property(String key) =>
-        _copyFormatterProperty(formatter, _constant(key));
-    return icuGroupSizes(
-      grouped: _takeBoolean(property('kCFNumberFormatterUseGroupingSeparator')),
-      primary: _takeInteger(property('kCFNumberFormatterGroupingSize')),
-      secondary: _takeInteger(
-        property('kCFNumberFormatterSecondaryGroupingSize'),
-      ),
+    final written = _createNumberString(
+      nullptr,
+      formatter,
+      _int32,
+      zero.cast(),
     );
+    if (written == nullptr) {
+      return null;
+    }
+    try {
+      final digit = _string(
+        written,
+      )?.replaceAll(RegExp('[\u200e\u200f\u061c]'), '');
+      return digit != null && digit.runes.length == 1 ? digit : null;
+    } finally {
+      _release(written);
+    }
   } finally {
-    _release(formatter);
+    calloc.free(zero);
   }
 }
 
