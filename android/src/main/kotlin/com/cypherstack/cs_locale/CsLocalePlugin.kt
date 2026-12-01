@@ -21,8 +21,11 @@ import java.util.Locale
  * Answers cs_locale from the Java framework's locale data, and announces
  * changes to it while the Dart side asks for that.
  *
- * TODO: This has run in Android 17 and Android 12L emulators, and in unit
- * tests on a desktop JVM. It has not run on a device.
+ * This has run in Android 17, 16, 13 and 12L emulators, on an Android 12
+ * phone, and in unit tests on a desktop JVM.
+ *
+ * TODO: Run on a device with Android 13 or later, where the system's
+ * languages come from LocaleManager.
  */
 class CsLocalePlugin : FlutterPlugin, MethodCallHandler, ComponentCallbacks {
     private var channel: MethodChannel? = null
