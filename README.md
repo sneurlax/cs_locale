@@ -207,3 +207,9 @@ a number field. Its integration test runs against the real system:
 cd example
 flutter test integration_test -d <device>
 ```
+
+On iOS and macOS the checkout must be in a directory named `cs_locale`.
+Swift Package Manager names the plugin's package after its directory, and
+refuses a directory named otherwise, like `cs_locale-review`, as the
+example's `cs_locale`. An app taking the package as a git dependency built
+fine.
