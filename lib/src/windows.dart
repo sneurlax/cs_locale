@@ -43,10 +43,16 @@ const _withFallbacks = 0x30;
 ///
 /// Changes are announced by the plugin's C++ side.
 ///
-// TODO: Separators customized in the Region settings have not been read.
-// Windows 11 26H2 stored them but kept reporting the format's own. The
-// regional formats chosen in the Settings app have been read, and a UI
-// language set for the app's process.
+/// Separators customized with `SetLocaleInfoW`, the documented call for
+/// them, were read on Windows 11 build 26300: by a new process, and by a
+/// running app as soon as the change was announced. A process with no window
+/// to receive the announcement, like PowerShell, kept answering what it had
+/// read before.
+///
+// TODO: Confirm with separators customized in the Region settings. Windows
+// 11 26H2 stored them but kept reporting the format's own. The regional
+// formats chosen in the Settings app have been read, and a UI language set
+// for the app's process.
 LocaleSettings read() {
   return settingsFrom(
     format: _formatName(),
@@ -95,10 +101,11 @@ LocaleSettings settingsFrom({
 /// aren't numbers.
 ///
 /// The Region settings store `0` for "no digit grouping", which groups
-/// nothing.
+/// nothing. Set with `SetLocaleInfoW` on Windows 11 build 26300,
+/// GetLocaleInfoEx passed that `0` on, and `3;2;0` too.
 ///
-// TODO: Confirm that GetLocaleInfoEx passes that `0` on. Windows 11 26H2
-// stored it without applying it.
+// TODO: Confirm with "no digit grouping" chosen in the Region settings.
+// Windows 11 26H2 stored it without applying it.
 List<int>? groupSizesOf(String text) {
   if (text.trim().isEmpty) {
     return const [];

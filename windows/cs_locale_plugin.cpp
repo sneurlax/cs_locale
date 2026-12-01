@@ -74,6 +74,9 @@ std::optional<LRESULT> CsLocalePlugin::HandleWindowProc(HWND /*hwnd*/,
   // A regional format chosen in the Settings app brings the message twice,
   // and the settings read then are already the new ones.
   //
+  // Separators customized with SetLocaleInfoW and announced were read at
+  // once on Windows 11 build 26300, while the app ran.
+  //
   // TODO: Confirm the same for separators customized in the Region
   // settings, which Windows 11 26H2 stored without applying.
   if (watching_ && message == WM_SETTINGCHANGE &&
