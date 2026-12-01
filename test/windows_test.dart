@@ -127,6 +127,28 @@ void main() {
     expect(settingsFrom(format: 'en-IN').groupSizes, isNull);
   });
 
+  test('the zero digit is a native one only where Windows always shows it', () {
+    const eastern =
+        '\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9';
+
+    // What Windows 11 answers for Pashto (Afghanistan): native digits.
+    expect(zeroDigitOf(eastern, '2'), '\u06f0');
+    // And for Arabic (Egypt): native digits after Arabic text alone.
+    expect(zeroDigitOf('\u0660\u0661\u0662', '0'), '0');
+    // And for English (United States): never.
+    expect(zeroDigitOf('0123456789', '1'), '0');
+    expect(zeroDigitOf(null, '2'), isNull);
+    expect(zeroDigitOf(eastern, null), isNull);
+    expect(
+      settingsFrom(
+        format: 'ps-AF',
+        nativeDigits: eastern,
+        digitSubstitution: '2',
+      ).zeroDigit,
+      '\u06f0',
+    );
+  });
+
   test('a list of names is split at its nulls', () {
     List<int> units(String text) => text.codeUnits;
 

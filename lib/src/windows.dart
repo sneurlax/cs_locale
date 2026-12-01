@@ -33,6 +33,8 @@ final _userLanguages = _kernel32.lookupFunction<_LanguagesNative, _Languages>(
 const _decimalSeparator = 0x0000000E; // LOCALE_SDECIMAL
 const _thousandsSeparator = 0x0000000F; // LOCALE_STHOUSAND
 const _groupSizes = 0x00000010; // LOCALE_SGROUPING
+const _nativeDigits = 0x00000013; // LOCALE_SNATIVEDIGITS
+const _digitSubstitution = 0x00001014; // LOCALE_IDIGITSUBSTITUTION
 const _languageNames = 0x8; // MUI_LANGUAGE_NAME
 // MUI_UI_FALLBACK: the list the resource loader uses, which is the one
 // Flutter takes the app's languages from.
@@ -57,13 +59,16 @@ LocaleSettings read() {
     decimal: _info(_decimalSeparator),
     grouping: _info(_thousandsSeparator),
     groupSizes: _info(_groupSizes),
+    nativeDigits: _info(_nativeDigits),
+    digitSubstitution: _info(_digitSubstitution),
   );
 }
 
 /// Puts together what Windows answered. [format] names the regional
 /// format, like `de-DE`; the languages are in the user's order.
 /// [groupSizes] lists the sizes of a number's groups of digits, like `3;0`,
-/// as [groupSizesOf] reads them.
+/// as [groupSizesOf] reads them. [nativeDigits] and [digitSubstitution]
+/// are read by [zeroDigitOf].
 LocaleSettings settingsFrom({
   String? format,
   List<String> appLanguages = const [],
@@ -71,6 +76,8 @@ LocaleSettings settingsFrom({
   String? decimal,
   String? grouping,
   String? groupSizes,
+  String? nativeDigits,
+  String? digitSubstitution,
 }) {
   final formats = format == null ? null : parseLocaleName(format);
   final system = firstLocale(systemLanguages);
@@ -86,7 +93,36 @@ LocaleSettings settingsFrom({
     // is set beside them.
     groupingSeparator: grouping,
     groupSizes: groupSizes == null ? null : groupSizesOf(groupSizes),
+    zeroDigit: zeroDigitOf(nativeDigits, digitSubstitution),
   );
+}
+
+/// The digit Windows shows for zero. [nativeDigits] are the format's own,
+/// like `٠١٢٣٤٥٦٧٨٩`, and [substitution] tells where Windows shows them in
+/// place of `0` to `9`: `2` everywhere, `0` only after text in the format's
+/// script, and `1` nowhere. Numbers are still written with `0` to `9`, and
+/// the separators stay the same; the native digits are only shown.
+///
+/// Where they are shown only after text in their script, `0` is reported:
+/// an app showing an amount can't count on that text.
+///
+/// On Windows 11 build 26300 the substitution and the native digits were
+/// changed with `SetLocaleInfoW` and announced, as the Region settings
+/// announce their changes, and a running app read the new zero digit at
+/// once.
+///
+// TODO: Confirm with "Use native digits" changed in the Region settings.
+String? zeroDigitOf(String? nativeDigits, String? substitution) {
+  if (substitution == null) {
+    return null;
+  }
+  if (substitution.trim() != '2') {
+    return '0';
+  }
+  final native = nativeDigits?.runes;
+  return native == null || native.isEmpty
+      ? null
+      : String.fromCharCode(native.first);
 }
 
 /// Reads group sizes as Windows writes them, like `3;2;0` for 12,34,567.
