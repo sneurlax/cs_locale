@@ -93,6 +93,10 @@ LocaleSettings settingsFrom(
     decimalSeparator: separators?.decimal,
     groupingSeparator: separators?.grouping,
     groupSizes: separators?.groupSizes,
+    // The C library writes numbers with 0 to 9 in every locale, as with
+    // ps_AF's Arabic separators. A locale's outdigit list is used only by
+    // printf's I flag.
+    zeroDigit: separators == null ? null : '0',
   );
 }
 

@@ -120,6 +120,7 @@ void main() {
           decimalSeparator: ',',
           groupingSeparator: '.',
           groupSizes: [3],
+          zeroDigit: '0',
         ),
       );
       expect(settings.appLanguage, 'en');
@@ -164,6 +165,7 @@ void main() {
             decimalSeparator: '.',
             groupingSeparator: '',
             groupSizes: [],
+            zeroDigit: '0',
           ),
           reason: 'read ${i + 1}',
         );
@@ -248,6 +250,19 @@ void main() {
       );
     });
 
+    test('write 0 to 9 whatever the locale', () {
+      // What glibc answers for Pashto (Afghanistan): Arabic separators,
+      // which its printf writes between 0 to 9.
+      final pashto = settingsFrom(
+        {'LANG': 'ps_AF.UTF-8'},
+        (decimal: '\u066b', grouping: '\u066c', groupSizes: [3]),
+      );
+      expect(pashto.zeroDigit, '0');
+      expect(pashto.decimalSeparator, '\u066b');
+
+      expect(settingsFrom({'LANG': 'ps_AF.UTF-8'}, null).zeroDigit, isNull);
+    });
+
     test('tell numbers written ungrouped from no answer', () {
       const portuguese = {'LANG': 'pt_PT.UTF-8'};
 
@@ -292,6 +307,7 @@ void main() {
             decimalSeparator: '.',
             groupingSeparator: '',
             groupSizes: [],
+            zeroDigit: '0',
           ),
           reason: name,
         );
@@ -394,6 +410,7 @@ void main() {
           decimalSeparator: ',',
           groupingSeparator: ' ',
           groupSizes: [3],
+          zeroDigit: '0',
         ),
       );
     });
