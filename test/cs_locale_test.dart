@@ -19,6 +19,7 @@ const _german = {
   'decimalSeparator': ',',
   'groupingSeparator': '.',
   'groupSizes': [3],
+  'zeroDigit': '0',
 };
 const _american = {
   'languageCode': 'en',
@@ -28,6 +29,7 @@ const _american = {
   'decimalSeparator': '.',
   'groupingSeparator': ',',
   'groupSizes': [3],
+  'zeroDigit': '0',
 };
 final _germanWithDots = {
   ..._german,
@@ -40,6 +42,7 @@ const _germanSettings = LocaleSettings(
   decimalSeparator: ',',
   groupingSeparator: '.',
   groupSizes: [3],
+  zeroDigit: '0',
 );
 const _americanSettings = LocaleSettings(
   locale: Locale('en', 'US'),
@@ -47,6 +50,7 @@ const _americanSettings = LocaleSettings(
   decimalSeparator: '.',
   groupingSeparator: ',',
   groupSizes: [3],
+  zeroDigit: '0',
 );
 
 /// A `CsLocale` whose settings the test chooses, replaced the way an app's
@@ -194,6 +198,22 @@ void main() {
       };
 
       expect((await android.read()).groupSizes, [3, 2]);
+    });
+
+    test('reports the digits the separators go with', () async {
+      system = {
+        ..._german,
+        'languageCode': 'ar',
+        'countryCode': 'EG',
+        'decimalSeparator': '٫',
+        'groupingSeparator': '٬',
+        'zeroDigit': '٠',
+      };
+
+      final settings = await android.read();
+
+      expect(settings.zeroDigit, '٠');
+      expect(settings.decimalSeparator, '٫');
     });
 
     test('reports no grouping separator where nothing is grouped', () async {

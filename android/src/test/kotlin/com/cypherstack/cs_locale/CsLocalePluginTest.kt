@@ -58,6 +58,7 @@ internal class CsLocalePluginTest {
             "decimalSeparator" to ",",
             "groupingSeparator" to ".",
             "groupSizes" to listOf(3),
+            "zeroDigit" to "0",
         )
 
     @Before
@@ -153,6 +154,17 @@ internal class CsLocalePluginTest {
         assertEquals(listOf(3, 2), settings["groupSizes"])
         assertEquals(".", settings["decimalSeparator"])
         assertEquals(",", settings["groupingSeparator"])
+    }
+
+    @Test
+    fun read_reportsTheDigitsTheSeparatorsGoWith() {
+        attach()
+        Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag("ar-EG-u-nu-arab"))
+
+        val settings = read()
+
+        assertEquals("\u0660", settings["zeroDigit"])
+        assertEquals("\u066b", settings["decimalSeparator"])
     }
 
     @Test

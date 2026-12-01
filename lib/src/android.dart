@@ -16,5 +16,6 @@ Future<LocaleSettings> read() async {
     decimalSeparator: text('decimalSeparator'),
     groupingSeparator: text('groupingSeparator'),
     groupSizes: groupSizes?.cast<int>(),
+    zeroDigit: text('zeroDigit'),
   );
 }

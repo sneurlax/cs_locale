@@ -85,6 +85,12 @@ class CsLocalePlugin : FlutterPlugin, MethodCallHandler, ComponentCallbacks {
                 "systemLanguageCode" to systemLocale().language,
                 "decimalSeparator" to symbols.decimalSeparator.toString(),
                 "groupingSeparator" to symbols.groupingSeparator.toString(),
+                // The separators are the ones written between these digits.
+                // In an Android 16 emulator: U+0660 with U+066B and U+066C
+                // for Arabic (Egypt), 0 with . and , once Latin digits were
+                // chosen for it, U+06F0 for Persian, and U+0966 for Hindi
+                // with Devanagari digits, whose separators are . and ,.
+                "zeroDigit" to symbols.zeroDigit.toString(),
             )
         groupSizes(numbers)?.let { settings["groupSizes"] = it }
         return settings
