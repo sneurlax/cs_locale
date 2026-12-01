@@ -46,7 +46,8 @@ class _ReadingsState extends State<Readings> {
           'Region: ${settings.region}\n'
           'Decimal separator: ${settings.decimalSeparator}\n'
           'Grouping separator: ${settings.groupingSeparator}\n'
-          'Group sizes: ${settings.groupSizes}';
+          'Group sizes: ${settings.groupSizes}\n'
+          'Zero digit: ${settings.zeroDigit}';
     });
   }
 

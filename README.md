@@ -20,6 +20,7 @@ print(settings.region); // DE
 print(settings.decimalSeparator); // ,
 print(settings.groupingSeparator); // .
 print(settings.groupSizes); // [3]
+print(settings.zeroDigit); // 0
 
 // The settings as they are now, then again each time one of them changes:
 final subscription = locale.settings.listen(
@@ -39,6 +40,13 @@ nearest the decimal separator first, and the last size repeats: `[3]` writes
 1,234,567, and India's `[3, 2]` writes 12,34,567. A last 0 puts all the
 digits left over in one group, as Windows can be set to: `[3, 0]` writes
 1234,567. A separator alone can't tell those apart.
+
+`zeroDigit` is the digit the number format writes for zero. The separators
+are the ones written between its digits, which needn't be `0` to `9`:
+Android gives an app in Arabic (Egypt) `٠` with the separators `٫` and `٬`,
+for `١٬٢٣٤٫٥`. The digits one to nine follow the zero in Unicode. An app
+that writes `0` to `9`, as Flutter's text does, can check `zeroDigit` before
+putting the separators between them.
 
 On Android `current` throws where the plugin's native side can't be
 reached, as in a build without it. The other platforms read without it. The
@@ -85,15 +93,22 @@ the locale the app is given.
 
 ## Where the answers come from
 
-| Platform | App language | System language | Region | Number separators | Group sizes |
-| --- | --- | --- | --- | --- | --- |
-| iOS, macOS | Current `CFLocale` | First of the system's `AppleLanguages` preference | Current `CFLocale` | Current `CFLocale`, including the Number Format setting | A `CFNumberFormatter` for the current `CFLocale` |
-| Android | `Locale.getDefault()` | `LocaleManager.getSystemLocales()`, or `LocaleList.getDefault()` before Android 13 | `Locale.getDefault()` | `DecimalFormatSymbols.getInstance()` | ICU's `DecimalFormat` for the same locale, as `java.text` knows only the first size |
-| Windows | First of `GetThreadPreferredUILanguages` | First of `GetUserPreferredUILanguages` | The regional format, `GetUserDefaultLocaleName` | `GetLocaleInfoEx`, including what is customized in the Region settings | `GetLocaleInfoEx`, `LOCALE_SGROUPING` |
-| Linux | The system language | First language of `LANGUAGE`, else of `LC_ALL`, `LC_MESSAGES` or `LANG`, the variables Flutter's languages come from | `LC_ALL`, `LC_NUMERIC` or `LANG`, else the language's region, else `LC_MESSAGES` or `LANG` where `LC_ALL` is not set | `nl_langinfo_l` for the locale that `LC_ALL`, `LC_NUMERIC` or `LANG` names | `nl_langinfo_l`, `GROUPING`, for the same locale |
+| Platform | App language | System language | Region | Number separators | Group sizes | Zero digit |
+| --- | --- | --- | --- | --- | --- | --- |
+| iOS, macOS | Current `CFLocale` | First of the system's `AppleLanguages` preference | Current `CFLocale` | Current `CFLocale`, including the Number Format setting | A `CFNumberFormatter` for the current `CFLocale` | The same formatter, writing 0 |
+| Android | `Locale.getDefault()` | `LocaleManager.getSystemLocales()`, or `LocaleList.getDefault()` before Android 13 | `Locale.getDefault()` | `DecimalFormatSymbols.getInstance()` | ICU's `DecimalFormat` for the same locale, as `java.text` knows only the first size | The same `DecimalFormatSymbols` |
+| Windows | First of `GetThreadPreferredUILanguages` | First of `GetUserPreferredUILanguages` | The regional format, `GetUserDefaultLocaleName` | `GetLocaleInfoEx`, including what is customized in the Region settings | `GetLocaleInfoEx`, `LOCALE_SGROUPING` | The first of `LOCALE_SNATIVEDIGITS` where `LOCALE_IDIGITSUBSTITUTION` shows them everywhere, else `0` |
+| Linux | The system language | First language of `LANGUAGE`, else of `LC_ALL`, `LC_MESSAGES` or `LANG`, the variables Flutter's languages come from | `LC_ALL`, `LC_NUMERIC` or `LANG`, else the language's region, else `LC_MESSAGES` or `LANG` where `LC_ALL` is not set | `nl_langinfo_l` for the locale that `LC_ALL`, `LC_NUMERIC` or `LANG` names | `nl_langinfo_l`, `GROUPING`, for the same locale | `0`, as the C library writes numbers with `0` to `9` in every locale |
 
 On iOS a language given on the command line, as Xcode's App Language option
 gives one, can't be told from the system's, and is reported as both.
+
+On Windows the native digits are only shown: numbers are written with `0`
+to `9`, and the separators stay the same. Windows shows the native digits
+in their place where "Use native digits" in the Region settings is
+"National", the default for Pashto and for Bangla in Bangladesh. Where it is
+"Context", as for Arabic, they are shown only after text in their script,
+and `0` is reported.
 
 On Linux:
 

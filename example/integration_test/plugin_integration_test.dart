@@ -68,6 +68,7 @@ Future<void> _expectAsLinuxSays(
     expect(settings.decimalSeparator, isNull);
     expect(settings.groupingSeparator, isNull);
     expect(settings.groupSizes, isNull);
+    expect(settings.zeroDigit, isNull);
     return;
   }
   final answer = await Process.run(
@@ -85,6 +86,7 @@ Future<void> _expectAsLinuxSays(
     expect(settings.decimalSeparator, isNull);
     expect(settings.groupingSeparator, isNull);
     expect(settings.groupSizes, isNull);
+    expect(settings.zeroDigit, isNull);
     return;
   }
   final values = {
@@ -110,6 +112,8 @@ Future<void> _expectAsLinuxSays(
     sizes.isNotEmpty ? values['thousands_sep'] : '',
   );
   expect(settings.groupSizes, shortestGroupSizes(sizes));
+  // glibc's printf writes 0 to 9 in every locale.
+  expect(settings.zeroDigit, '0');
 }
 
 void main() {
@@ -135,6 +139,7 @@ void main() {
       expect(settings.groupingSeparator, isNotNull);
       expect(settings.groupSizes, isNotNull);
       expect(settings.groupSizes!.isEmpty, settings.groupingSeparator == '');
+      expect(settings.zeroDigit?.runes, hasLength(1));
     }
     expect(
       settings.decimalSeparator == null ||
